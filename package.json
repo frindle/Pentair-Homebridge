@@ -1,6 +1,6 @@
 {
   "name": "homebridge-pentair-cloud",
-  "version": "1.1.21",
+  "version": "1.2.0",
   "description": "Homebridge plugin to control Pentair pool pump and IntelliBrite lights via the Pentair Home cloud API",
   "license": "MIT",
   "main": "dist/index.js",
@@ -10,6 +10,7 @@
   },
   "scripts": {
     "build": "tsc",
+    "test": "tsc && node --test test/*.test.js",
     "watch": "tsc -w",
     "prepublishOnly": "npm run build"
   },

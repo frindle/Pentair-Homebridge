@@ -54,6 +54,19 @@ Add to your Homebridge `config.json` under `platforms`:
 | `light.deviceId` | Yes (if light set) | Light device ID |
 | `light.name` | No | HomeKit display name (default: "Pool Light") |
 
+### InfluxDB export (optional)
+
+Add an `influx` block to write every pump status poll (every numeric field, every 30 s) to InfluxDB v2 as measurement `pentair_pump`, tagged with `device`. Use a token that can only write to that bucket.
+
+```json
+"influx": {
+  "url": "http://influxdb:8086",
+  "org": "home",
+  "bucket": "metrics",
+  "token": "your-write-token"
+}
+```
+
 ## HomeKit Behaviour
 
 ### Pump (Fanv2)
