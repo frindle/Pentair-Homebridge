@@ -53,6 +53,17 @@
           }
         }
       },
+      "influx": {
+        "title": "InfluxDB Export",
+        "type": "object",
+        "description": "Optional. Writes every pump status poll (all numeric fields) to InfluxDB v2 as measurement pentair_pump. Leave empty to disable.",
+        "properties": {
+          "url": { "title": "URL", "type": "string", "placeholder": "http://influxdb:8086" },
+          "org": { "title": "Organization", "type": "string" },
+          "bucket": { "title": "Bucket", "type": "string" },
+          "token": { "title": "Write Token", "type": "string", "x-schema-form": { "type": "password" } }
+        }
+      },
       "debugLogging": {
         "title": "Debug Logging",
         "type": "boolean",
@@ -81,6 +92,13 @@
       "expandable": true,
       "expanded": false,
       "items": ["light"]
+    },
+    {
+      "type": "section",
+      "title": "InfluxDB Export (optional)",
+      "expandable": true,
+      "expanded": false,
+      "items": ["influx"]
     },
     {
       "type": "section",

@@ -39,6 +39,7 @@ import { PentairPumpAccessory } from './accessories/pumpAccessory';
 import type { PumpConfig } from './accessories/pumpAccessory';
 import { PentairLightAccessory } from './accessories/lightAccessory';
 import type { LightConfig } from './accessories/lightAccessory';
+import type { InfluxConfig } from './influx';
 
 /** Shape of the platform configuration block supplied by the user. */
 interface PentairPlatformConfig extends PlatformConfig {
@@ -47,6 +48,7 @@ interface PentairPlatformConfig extends PlatformConfig {
   pump?: PumpConfig;
   light?: LightConfig;
   debugLogging?: boolean;
+  influx?: Partial<InfluxConfig>;
 }
 
 /**
@@ -68,6 +70,9 @@ export class PentairHomebridgePlatform implements DynamicPlatformPlugin {
   /** Accessories restored from the Homebridge cache on previous runs. */
   private readonly cachedAccessories = new Map<string, PlatformAccessory>();
 
+  /** InfluxDB target for pump status points; set only when every field is filled in. */
+  public influx?: InfluxConfig;
+
   private auth!: PentairAuth;
   private pentairApi!: PentairApi;
 
@@ -87,6 +92,10 @@ export class PentairHomebridgePlatform implements DynamicPlatformPlugin {
 
     this.auth = new PentairAuth(cfg.email, cfg.password);
     this.pentairApi = new PentairApi(this.auth, this.log, cfg.debugLogging ?? false);
+    const ix = cfg.influx;
+    if (ix?.url && ix.org && ix.bucket && ix.token) {
+      this.influx = { url: ix.url, org: ix.org, bucket: ix.bucket, token: ix.token };
+    }
 
     // Homebridge fires this event once the HAP server is ready.
     this.hapApi.on('didFinishLaunching', () => {

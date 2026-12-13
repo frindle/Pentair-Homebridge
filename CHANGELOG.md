@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
+## [1.2.0] - 2026-12-12
+
+### Added
+- Optional InfluxDB v2 export: with `influx` (`url`, `org`, `bucket`, `token`) set, every pump status poll writes all numeric status fields as measurement `pentair_pump`, tagged with the device ID. Write failures are logged and never stop polling.
+
 ## [1.1.21] - 2026-05-26
 
 ### Fixed

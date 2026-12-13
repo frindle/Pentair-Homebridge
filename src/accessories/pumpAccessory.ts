@@ -24,6 +24,7 @@ import type {
 import type { PentairHomebridgePlatform } from '../platform';
 import type { PentairApi } from '../pentairApi';
 import { STATUS_POLL_INTERVAL_MS } from '../settings';
+import { toLine, writeInflux } from '../influx';
 
 /** Configuration block expected under `config.pump`. */
 export interface PumpConfig {
@@ -249,6 +250,13 @@ export class PentairPumpAccessory {
   private async pollStatus(): Promise<void> {
     try {
       const status = await this.api.getDeviceStatus(this.deviceId);
+
+      if (this.platform.influx) {
+        const line = toLine('pentair_pump', this.deviceId, status, Date.now());
+        if (line) {
+          void writeInflux(this.platform.influx, line, this.platform.log);
+        }
+      }
 
       // s14 = active program slot (0-indexed; 0 = off, ≥1 = running).
       const s14 = parseInt(String(status['s14'] ?? '0'), 10);
