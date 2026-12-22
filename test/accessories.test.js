@@ -14,14 +14,14 @@ function build(Cls, sendCommand) {
   const char = (name) => ({
     setProps() { return this; },
     onGet() { return this; },
-    onSet(fn) { handlers.set(name, fn); return this; },
+    onSet(fn) { handlers.set(String(name), fn); return this; },
   });
   const service = {
     getCharacteristic: (c) => char(c),
-    updateCharacteristic: (c, v) => { updates.push([c, v]); return service; },
+    updateCharacteristic: (c, v) => { updates.push([String(c), v]); return service; },
   };
   const Characteristic = new Proxy({}, {
-    get: (_, k) => k === 'Active' ? { ACTIVE: 1, INACTIVE: 0 } : String(k),
+    get: (_, k) => k === 'Active' ? Object.assign(new String('Active'), { ACTIVE: 1, INACTIVE: 0 }) : String(k),
   });
   const platform = {
     log: { info() {}, warn() {}, error() {} },
