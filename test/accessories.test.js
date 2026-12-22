@@ -49,8 +49,10 @@ test('pump active set rejects with comm failure and reverts HomeKit', async () =
 });
 
 test('pump speed set rejects with comm failure', async () => {
-  const { handlers } = build(PentairPumpAccessory, fail);
+  const { handlers, updates } = build(PentairPumpAccessory, fail);
   await assert.rejects(handlers.get('RotationSpeed')(60), (e) => e.status === -70402);
+  assert.deepStrictEqual(updates.find(([c]) => c === 'Active'), ['Active', 0]);
+  assert.deepStrictEqual(updates.find(([c]) => c === 'RotationSpeed'), ['RotationSpeed', 0]);
 });
 
 test('light on set rejects with comm failure and reverts HomeKit', async () => {
@@ -62,4 +64,12 @@ test('light on set rejects with comm failure and reverts HomeKit', async () => {
 test('successful set does not throw', async () => {
   const { handlers } = build(PentairLightAccessory, async () => {});
   await handlers.get('On')(true);
+});
+
+test('light success then failure reverts to the last successful value', async () => {
+  let n = 0;
+  const { handlers, updates } = build(PentairLightAccessory, async () => { if (n++) throw new Error('cloud down'); });
+  await handlers.get('On')(true);
+  await assert.rejects(handlers.get('On')(false), (e) => e.status === -70402);
+  assert.deepStrictEqual(updates.find(([c]) => c === 'On'), ['On', true]);
 });
