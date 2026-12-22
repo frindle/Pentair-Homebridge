@@ -174,6 +174,9 @@ export class PentairLightAccessory {
       await this.api.sendCommand(this.deviceId, { d13: on ? '1' : '0' });
     } catch (err) {
       this.platform.log.error(`Light [${this.deviceId}]: on/off set failed`, err);
+      const { Characteristic, HapStatusError, HAPStatus } = this.platform.hapApi.hap;
+      this.service.updateCharacteristic(Characteristic.On, this.state.on);
+      throw new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
     }
   }
 
