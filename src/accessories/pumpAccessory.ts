@@ -175,6 +175,8 @@ export class PentairPumpAccessory {
       this.platform.log.error(`Pump [${this.deviceId}]: active set failed`, err);
       this.state.active = prevActive;
       this.state.speedPct = prevSpeedPct;
+      this.revertHomeKit();
+      throw this.commError();
     }
   }
 
@@ -212,7 +214,25 @@ export class PentairPumpAccessory {
       this.platform.log.error(`Pump [${this.deviceId}]: speed set failed`, err);
       this.state.program = prevProgram;
       this.state.active = prevActive;
+      this.revertHomeKit();
+      throw this.commError();
     }
+  }
+
+  /** Pushes the real (reverted) state to HomeKit after a failed set. */
+  private revertHomeKit(): void {
+    const { Characteristic: Char } = this.platform.hapApi.hap;
+    this.service.updateCharacteristic(
+      Char.Active,
+      this.state.active ? Char.Active.ACTIVE : Char.Active.INACTIVE,
+    );
+    this.service.updateCharacteristic(Char.RotationSpeed, this.state.speedPct);
+  }
+
+  /** Error that makes the Home app show "No Response" instead of success. */
+  private commError(): Error {
+    const { HapStatusError, HAPStatus } = this.platform.hapApi.hap;
+    return new HapStatusError(HAPStatus.SERVICE_COMMUNICATION_FAILURE);
   }
 
   // ---------------------------------------------------------------------------
